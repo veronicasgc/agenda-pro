@@ -1,98 +1,140 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from "react-native";
+import { useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function Home() {
+  const [totalClientes, setTotalClientes] = useState(0);
+  const [totalAgendamentos, setTotalAgendamentos] = useState(0);
 
-export default function HomeScreen() {
+  useEffect(() => {
+    async function carregarDados() {
+      const clientes = await AsyncStorage.getItem("@clientes");
+
+      const agendamentos = await AsyncStorage.getItem("@agendamentos");
+
+      if (clientes) {
+        setTotalClientes(JSON.parse(clientes).length);
+      }
+
+      if (agendamentos) {
+        setTotalAgendamentos(JSON.parse(agendamentos).length);
+      }
+    }
+
+    carregarDados();
+  }, []);
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      <Text style={styles.logo}>AgendaPro 📅</Text>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <Text style={styles.subtitulo}>
+        Organize seus clientes e compromissos
+      </Text>
+      <View style={styles.dashboard}>
+        <View style={styles.infoCard}>
+          <Text style={styles.numero}>{totalClientes}</Text>
+
+          <Text style={styles.infoTexto}>Clientes</Text>
+        </View>
+
+        <View style={styles.infoCard}>
+          <Text style={styles.numero}>{totalAgendamentos}</Text>
+
+          <Text style={styles.infoTexto}>Agendamentos</Text>
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitulo}>👥 Clientes</Text>
+
+        <Text style={styles.cardTexto}>
+          Cadastre e gerencie clientes facilmente.
+        </Text>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitulo}>📅 Agenda</Text>
+
+        <Text style={styles.cardTexto}>Organize horários e compromissos.</Text>
+      </View>
+
+      <Text style={styles.rodape}>Desenvolvido com React Native + Expo</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "#121212",
+    padding: 20,
+    justifyContent: "center",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+
+  logo: {
+    fontSize: 36,
+    color: "#fff",
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 10,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+
+  subtitulo: {
+    color: "#aaa",
+    fontSize: 18,
+    textAlign: "center",
+    marginBottom: 40,
+  },
+
+  card: {
+    backgroundColor: "#1f1f1f",
+    padding: 20,
+    borderRadius: 16,
+    marginBottom: 20,
+  },
+
+  cardTitulo: {
+    color: "#22c55e",
+    fontSize: 22,
+    fontWeight: "bold",
+    marginBottom: 10,
+  },
+
+  cardTexto: {
+    color: "#fff",
+    fontSize: 16,
+    lineHeight: 24,
+  },
+
+  rodape: {
+    color: "#666",
+    textAlign: "center",
+    marginTop: 30,
+    fontSize: 14,
+  },
+  dashboard: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 30,
+  },
+
+  infoCard: {
+    backgroundColor: "#1f1f1f",
+    width: "48%",
+    padding: 20,
+    borderRadius: 16,
+    alignItems: "center",
+  },
+
+  numero: {
+    color: "#22c55e",
+    fontSize: 32,
+    fontWeight: "bold",
+  },
+
+  infoTexto: {
+    color: "#fff",
+    marginTop: 10,
+    fontSize: 16,
   },
 });
